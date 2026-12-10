@@ -36,6 +36,7 @@ type cpuScraper struct {
 	bootTime func(context.Context) (uint64, error)
 	times    func(context.Context, bool) ([]cpu.TimesStat, error)
 	now      func() time.Time
+	cpuInfo  func() ([]cpuInfo, error)
 }
 
 type cpuInfo struct {
@@ -45,7 +46,9 @@ type cpuInfo struct {
 
 // newCPUScraper creates a set of CPU related metrics
 func newCPUScraper(_ context.Context, settings scraper.Settings, cfg *Config) *cpuScraper {
-	return &cpuScraper{settings: settings, config: cfg, bootTime: host.BootTimeWithContext, times: cpu.TimesWithContext, ucal: &ucal.CPUUtilizationCalculator{}, now: time.Now}
+	s := &cpuScraper{settings: settings, config: cfg, bootTime: host.BootTimeWithContext, times: cpu.TimesWithContext, ucal: &ucal.CPUUtilizationCalculator{}, now: time.Now}
+	s.cpuInfo = s.getCPUInfo
+	return s
 }
 
 func (s *cpuScraper) start(ctx context.Context, _ component.Host) error {
@@ -93,9 +96,11 @@ func (s *cpuScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 	}
 
 	if s.config.MetricsBuilderConfig.Metrics.SystemCPUFrequency.Enabled {
-		cpuInfos, err := s.getCPUInfo()
+		cpuInfos, err := s.cpuInfo()
 		if err != nil {
-			return pmetric.NewMetrics(), scrapererror.NewPartialScrapeError(err, metricsLen)
+			// test-fix: only system.cpu.frequency is lost. Upstream returned empty metrics here, which
+			// dropped every cpu metric when cpu.Info fails (FreeBSD arm64 has no hw.clockrate sysctl).
+			return s.mb.Emit(), scrapererror.NewPartialScrapeError(err, 1)
 		}
 		for _, cInfo := range cpuInfos {
 			s.mb.RecordSystemCPUFrequencyDataPoint(now, cInfo.frequency*hzInAMHz, fmt.Sprintf("cpu%d", cInfo.processor))
