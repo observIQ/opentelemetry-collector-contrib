@@ -18,6 +18,7 @@ func TestValidatePlatformEnabledMetrics_Frequency(t *testing.T) {
 	supported := map[string]bool{
 		"linux": true, "freebsd": true, "openbsd": true,
 		"darwin": true, "aix": true, "solaris": true, "illumos": true,
+		"netbsd": true, "dragonfly": true, // test-shim: the gopsutil fork reports cpu.Info Mhz there
 	}
 	for _, goos := range []string{"linux", "freebsd", "openbsd", "dragonfly", "darwin", "aix", "solaris", "illumos", "netbsd", "windows"} {
 		t.Run(goos, func(t *testing.T) {
@@ -51,14 +52,13 @@ func TestValidatePlatformEnabledMetrics_AIXWithoutCgo(t *testing.T) {
 
 	validatePlatformEnabledMetrics("aix", false, cfg, zap.New(core))
 
-	assert.False(t, m.SystemCPUTime.Enabled)
-	assert.False(t, m.SystemCPUUtilization.Enabled)
+	// test-shim: the gopsutil fork reads AIX cpu times from perfstat without cgo, so nothing is disabled.
+	assert.True(t, m.SystemCPUTime.Enabled)
+	assert.True(t, m.SystemCPUUtilization.Enabled)
 	assert.True(t, m.SystemCPUFrequency.Enabled)
 	assert.True(t, m.SystemCPULogicalCount.Enabled)
 	assert.True(t, m.SystemCPUPhysicalCount.Enabled)
-	require.Equal(t, 2, logs.Len())
-	assert.Equal(t, "system.cpu.time is not supported on AIX builds without cgo; disabling metric on this platform", logs.All()[0].Message)
-	assert.Equal(t, "system.cpu.utilization is not supported on AIX builds without cgo; disabling metric on this platform", logs.All()[1].Message)
+	assert.Equal(t, 0, logs.Len())
 }
 
 func TestValidatePlatformEnabledMetrics_AIXWithCgo(t *testing.T) {

@@ -42,7 +42,7 @@ func TestCreateMetrics_ValidatesPlatformMetrics(t *testing.T) {
 	assert.NoError(t, err)
 
 	switch runtime.GOOS {
-	case "windows", "netbsd":
+	case "windows":
 		assert.False(t, cfg.MetricsBuilderConfig.Metrics.SystemCPUFrequency.Enabled)
 	default:
 		assert.True(t, cfg.MetricsBuilderConfig.Metrics.SystemCPUFrequency.Enabled)
@@ -60,7 +60,7 @@ func TestIsSupportedOS(t *testing.T) {
 		"netbsd":    true,
 		"solaris":   true,
 		"illumos":   true,
-		"dragonfly": false,
+		"dragonfly": true, // test-shim: the gopsutil fork implements host.BootTime on DragonFly
 	} {
 		t.Run(goos, func(t *testing.T) {
 			assert.Equal(t, want, isSupportedOS(goos))

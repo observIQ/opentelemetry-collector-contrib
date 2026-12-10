@@ -1,7 +1,7 @@
 // Copyright The OpenTelemetry Authors
 // SPDX-License-Identifier: Apache-2.0
 
-//go:build !linux && !freebsd && !openbsd && !darwin && !aix && !solaris
+//go:build !linux && !freebsd && !openbsd && !netbsd && !dragonfly && !darwin && !aix && !solaris
 
 package cpuscraper // import "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/hostmetricsreceiver/internal/scraper/cpuscraper"
 
