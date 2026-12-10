@@ -15,7 +15,7 @@ import (
 // replace this with the generated equivalent once it lands.
 func validatePlatformEnabledMetrics(cfg *Config, logger *zap.Logger, inodesSupported bool) {
 	if !inodesSupported && cfg.MetricsBuilderConfig.Metrics.SystemFilesystemInodesUsage.Enabled {
-		logger.Warn("system.filesystem.inodes.usage is only supported on Linux, macOS, FreeBSD, OpenBSD, NetBSD, Solaris and AIX; disabling metric on this platform")
+		logger.Warn("system.filesystem.inodes.usage is only supported on Linux, macOS, FreeBSD, OpenBSD, NetBSD, DragonFly BSD, Solaris and AIX; disabling metric on this platform")
 		cfg.MetricsBuilderConfig.Metrics.SystemFilesystemInodesUsage.Enabled = false
 	}
 }
