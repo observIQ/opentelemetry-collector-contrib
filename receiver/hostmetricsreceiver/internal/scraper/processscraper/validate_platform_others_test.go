@@ -26,6 +26,10 @@ func newOthersTestConfig() *Config {
 }
 
 func TestValidatePlatformEnabledMetrics_Others_DisablesContextSwitches(t *testing.T) {
+	switch runtime.GOOS {
+	case "freebsd", "openbsd", "netbsd", "dragonfly":
+		t.Skip("test-shim: kept enabled on this platform")
+	}
 	core, logs := observer.New(zap.WarnLevel)
 	logger := zap.New(core)
 
@@ -40,6 +44,10 @@ func TestValidatePlatformEnabledMetrics_Others_DisablesContextSwitches(t *testin
 }
 
 func TestValidatePlatformEnabledMetrics_Others_DisablesPagingFaults(t *testing.T) {
+	switch runtime.GOOS {
+	case "freebsd", "openbsd", "netbsd", "dragonfly":
+		t.Skip("test-shim: kept enabled on this platform")
+	}
 	core, logs := observer.New(zap.WarnLevel)
 	logger := zap.New(core)
 

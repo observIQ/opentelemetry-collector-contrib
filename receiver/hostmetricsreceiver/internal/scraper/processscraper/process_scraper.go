@@ -408,6 +408,18 @@ func (s *processScraper) scrapeAndAppendContextSwitchMetrics(ctx context.Context
 		return nil
 	}
 
+	// test-shim: the BSDs report context switches for the whole process (rusage), and gopsutil
+	// does not enumerate their threads, so read the process counter directly off Linux.
+	if runtime.GOOS != "linux" {
+		contextSwitches, err := handle.NumCtxSwitchesWithContext(ctx)
+		if err != nil {
+			return err
+		}
+		s.mb.RecordProcessContextSwitchesDataPoint(now, contextSwitches.Involuntary, metadata.AttributeContextSwitchTypeInvoluntary, metadata.AttributeProcessContextSwitchTypeInvoluntary)
+		s.mb.RecordProcessContextSwitchesDataPoint(now, contextSwitches.Voluntary, metadata.AttributeContextSwitchTypeVoluntary, metadata.AttributeProcessContextSwitchTypeVoluntary)
+		return nil
+	}
+
 	threadMap, err := handle.ThreadsWithContext(ctx)
 	if err != nil {
 		return err

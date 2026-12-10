@@ -18,14 +18,7 @@ import (
 // See https://github.com/open-telemetry/opentelemetry-collector/issues/15020;
 // replace this with the generated equivalent once it lands.
 func validatePlatformEnabledMetrics(cfg *Config, logger *zap.Logger) {
-	if cfg.MetricsBuilderConfig.Metrics.ProcessContextSwitches.Enabled {
-		logger.Warn("process.context_switches is only supported on Linux; disabling metric on this platform")
-		cfg.MetricsBuilderConfig.Metrics.ProcessContextSwitches.Enabled = false
-	}
-	if cfg.MetricsBuilderConfig.Metrics.ProcessPagingFaults.Enabled {
-		logger.Warn("process.paging.faults is only supported on Linux; disabling metric on this platform")
-		cfg.MetricsBuilderConfig.Metrics.ProcessPagingFaults.Enabled = false
-	}
+	disableUnsupportedRusageMetrics(runtime.GOOS, cfg, logger)
 	if cfg.MetricsBuilderConfig.Metrics.ProcessSignalsPending.Enabled {
 		logger.Warn("process.signals_pending is only supported on Linux; disabling metric on this platform")
 		cfg.MetricsBuilderConfig.Metrics.ProcessSignalsPending.Enabled = false
