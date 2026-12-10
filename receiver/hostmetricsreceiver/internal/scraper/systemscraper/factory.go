@@ -23,7 +23,10 @@ var (
 
 func isSupportedOS(goos string) bool {
 	switch goos {
-	case "linux", "windows", "darwin", "aix", "freebsd", "openbsd", "netbsd":
+	// test-shim: dragonfly, solaris and illumos added. The Bindplane gopsutil fork implements
+	// host.BootTime/Uptime on DragonFly (kern.boottime); on Solaris and illumos gopsutil reads
+	// them from kstat(1M).
+	case "linux", "windows", "darwin", "aix", "freebsd", "openbsd", "netbsd", "dragonfly", "solaris", "illumos":
 		return true
 	default:
 		return false
