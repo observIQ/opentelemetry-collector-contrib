@@ -99,6 +99,10 @@ func (s *pagingScraper) recordPagingUsageDataPoints(now pcommon.Timestamp, pageF
 
 func (s *pagingScraper) recordPagingUtilizationDataPoints(now pcommon.Timestamp, pageFileStats []*pageFileStats) {
 	for _, pageFile := range pageFileStats {
+		// test-shim: no swap configured means no utilization, not NaN or +Inf.
+		if pageFile.totalBytes == 0 {
+			continue
+		}
 		s.mb.RecordSystemPagingUtilizationDataPoint(now, float64(pageFile.usedBytes)/float64(pageFile.totalBytes), pageFile.deviceName, metadata.AttributeStateUsed)
 		s.mb.RecordSystemPagingUtilizationDataPoint(now, float64(pageFile.freeBytes)/float64(pageFile.totalBytes), pageFile.deviceName, metadata.AttributeStateFree)
 		if pageFile.cachedBytes != nil {
