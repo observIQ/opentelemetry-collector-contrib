@@ -14,6 +14,9 @@ var frequencySupported = map[string]bool{
 	"aix":     true,
 	"solaris": true,
 	"illumos": true,
+	// test-shim: the Bindplane gopsutil fork reports cpu.Info Mhz on NetBSD (TSC or DMI) and DragonFly (hw.clockrate).
+	"netbsd":    true,
+	"dragonfly": true,
 }
 
 // validatePlatformEnabledMetrics disables metrics that are not supported on the given OS
@@ -31,18 +34,8 @@ func validatePlatformEnabledMetrics(goos string, cgo bool, cfg *Config, logger *
 		logger.Warn("system.cpu.frequency is not supported on " + goos + "; disabling metric on this platform")
 		m.SystemCPUFrequency.Enabled = false
 	}
-	if goos == "aix" && !cgo {
-		for _, metric := range []struct {
-			name    string
-			enabled *bool
-		}{
-			{"system.cpu.time", &m.SystemCPUTime.Enabled},
-			{"system.cpu.utilization", &m.SystemCPUUtilization.Enabled},
-		} {
-			if *metric.enabled {
-				logger.Warn(metric.name + " is not supported on AIX builds without cgo; disabling metric on this platform")
-				*metric.enabled = false
-			}
-		}
-	}
+	// test-shim: upstream warns and disables system.cpu.time and system.cpu.utilization on AIX
+	// builds without cgo. The Bindplane gopsutil fork reads AIX cpu times from perfstat without
+	// cgo, so they stay enabled.
+	_ = cgo
 }

@@ -546,7 +546,7 @@ func assertCPUUtilizationMetricHasLinuxSpecificStateLabels(t *testing.T, metric 
 // recordsNiceState reports whether the scraper records the nice state on this platform.
 func recordsNiceState() bool {
 	switch runtime.GOOS {
-	case "freebsd", "openbsd", "netbsd", "darwin":
+	case "freebsd", "openbsd", "netbsd", "dragonfly", "darwin":
 		return true
 	}
 	return false

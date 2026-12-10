@@ -16,10 +16,11 @@ import (
 
 var supportedOS = isSupportedOS(runtime.GOOS)
 
-// isSupportedOS reports whether the cpu scraper can run on goos. It can't run on DragonFly BSD,
-// where gopsutil's host.BootTime returns "not implemented yet", so the scraper fails to start.
-func isSupportedOS(goos string) bool {
-	return goos != "dragonfly"
+// isSupportedOS reports whether the cpu scraper can run on goos.
+// test-shim: upstream gopsutil has no host.BootTime on DragonFly BSD, but the Bindplane
+// gopsutil fork implements it, so the scraper runs on every OS.
+func isSupportedOS(string) bool {
+	return true
 }
 
 // NewFactory for CPU scraper.
