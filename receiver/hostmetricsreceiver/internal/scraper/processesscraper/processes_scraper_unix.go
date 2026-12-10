@@ -1,7 +1,10 @@
 // Copyright The OpenTelemetry Authors
 // SPDX-License-Identifier: Apache-2.0
 
-//go:build linux || darwin || freebsd || openbsd
+//go:build linux || darwin || freebsd || openbsd || netbsd || dragonfly || aix
+
+// test-shim: netbsd, dragonfly and aix added. The Bindplane gopsutil fork implements
+// process.Processes/Status and load.Misc (vmtotal on the BSDs, perfstat and thread states on AIX).
 
 package processesscraper // import "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/hostmetricsreceiver/internal/scraper/processesscraper"
 
@@ -14,10 +17,9 @@ import (
 	"github.com/open-telemetry/opentelemetry-collector-contrib/receiver/hostmetricsreceiver/internal/scraper/processesscraper/internal/metadata"
 )
 
-const (
-	enableProcessesCount   = true
-	enableProcessesCreated = runtime.GOOS == "openbsd" || runtime.GOOS == "linux"
-)
+const enableProcessesCount = true
+
+var enableProcessesCreated = processesCreatedSupported(runtime.GOOS)
 
 func (s *processesScraper) getProcessesMetadata(ctx context.Context) (processesMetadata, error) {
 	processes, err := s.getProcesses(ctx)
