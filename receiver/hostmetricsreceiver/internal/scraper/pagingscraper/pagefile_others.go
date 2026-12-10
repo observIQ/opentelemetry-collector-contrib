@@ -12,10 +12,5 @@ func getPageFileStats() ([]*pageFileStats, error) {
 	if err != nil {
 		return nil, err
 	}
-	return []*pageFileStats{{
-		deviceName:  "", // We do not support per-device swap
-		usedBytes:   vmem.SwapTotal - vmem.SwapFree - vmem.SwapCached,
-		freeBytes:   vmem.SwapFree,
-		cachedBytes: &vmem.SwapCached,
-	}}, nil
+	return []*pageFileStats{pageFileStatsFromVirtualMemory(vmem)}, nil
 }
