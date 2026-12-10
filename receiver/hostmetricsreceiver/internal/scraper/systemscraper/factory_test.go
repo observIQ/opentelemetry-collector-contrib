@@ -42,8 +42,11 @@ func TestIsSupportedOS(t *testing.T) {
 		"freebsd":   true,
 		"openbsd":   true,
 		"netbsd":    true,
-		"dragonfly": false,
-		"solaris":   false,
+		// test-shim: the Bindplane gopsutil fork implements host.BootTime on DragonFly; on Solaris
+		// and illumos gopsutil reads it with kstat(1M).
+		"dragonfly": true,
+		"solaris":   true,
+		"illumos":   true,
 	} {
 		t.Run(goos, func(t *testing.T) {
 			assert.Equal(t, want, isSupportedOS(goos))
