@@ -26,6 +26,10 @@ var (
 		"freebsd",
 		"aix",
 		"android",
+		// test-shim: the Bindplane gopsutil fork implements the process package on these.
+		"openbsd",
+		"netbsd",
+		"dragonfly",
 	}
 
 	ScraperProcessDontEmitV0SystemConventionsFeatureGate = metadata.ScraperProcessDontEmitV0SystemConventionsFeatureGate

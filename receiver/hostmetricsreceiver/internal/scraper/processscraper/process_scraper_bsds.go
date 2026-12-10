@@ -1,7 +1,10 @@
 // Copyright The OpenTelemetry Authors
 // SPDX-License-Identifier: Apache-2.0
 
-//go:build darwin || freebsd
+//go:build darwin || freebsd || openbsd || netbsd || dragonfly
+
+// test-shim: openbsd, netbsd and dragonfly added. The Bindplane gopsutil fork implements
+// Times, Name and Cmdline there, so process cpu time, name, executable and command are recorded.
 
 package processscraper // import "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/hostmetricsreceiver/internal/scraper/processscraper"
 
