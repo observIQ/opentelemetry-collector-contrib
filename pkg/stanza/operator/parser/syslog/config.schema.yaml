@@ -20,6 +20,8 @@ $defs:
         type: string
       protocol:
         type: string
+      year:
+        type: integer
   config:
     description: Config is the configuration of a syslog parser operator.
     type: object

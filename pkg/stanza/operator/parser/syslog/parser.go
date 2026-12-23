@@ -58,6 +58,7 @@ type Parser struct {
 	allowSecondFractions         bool
 	nonTransparentFramingTrailer *string
 	maxOctets                    int
+	year                         int
 }
 
 func (p *Parser) ProcessBatch(ctx context.Context, entries []*entry.Entry) error {
@@ -240,6 +241,10 @@ func (p *Parser) rfc3164MachineOptions() []sl.MachineOption {
 	}
 	if p.allowSecondFractions {
 		opts = append(opts, rfc3164.WithSecondFractions())
+	}
+	// Without a year the timestamp keeps year 0, and the time parser infers the year.
+	if p.year != 0 {
+		opts = append(opts, rfc3164.WithYear(rfc3164.Year{YYYY: p.year}))
 	}
 	return opts
 }

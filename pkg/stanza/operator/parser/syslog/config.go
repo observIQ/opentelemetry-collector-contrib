@@ -59,6 +59,7 @@ type BaseConfig struct {
 	AllowSecondFractions         bool    `mapstructure:"allow_second_fractions,omitempty"`
 	NonTransparentFramingTrailer *string `mapstructure:"non_transparent_framing_trailer,omitempty"`
 	MaxOctets                    int     `mapstructure:"max_octets,omitempty"`
+	Year                         int     `mapstructure:"year,omitempty"`
 }
 
 // Build will build a JSON parser operator.
@@ -95,6 +96,10 @@ func (c Config) Build(set component.TelemetrySettings) (operator.Operator, error
 		return nil, errors.New("allow_rfc3339_timestamp is only compatible with protocol rfc3164")
 	case proto != RFC3164 && c.AllowSecondFractions:
 		return nil, errors.New("allow_second_fractions is only compatible with protocol rfc3164")
+	case proto != RFC3164 && c.Year != 0:
+		return nil, errors.New("year is only compatible with protocol rfc3164")
+	case c.Year < 0 || c.Year > 9999:
+		return nil, fmt.Errorf("invalid year %d, must be between 1 and 9999", c.Year)
 	case c.NonTransparentFramingTrailer != nil:
 		if *c.NonTransparentFramingTrailer != NULTrailer && *c.NonTransparentFramingTrailer != LFTrailer {
 			return nil, fmt.Errorf("invalid non_transparent_framing_trailer '%s'. Must be either 'LF' or 'NUL'", *c.NonTransparentFramingTrailer)
@@ -120,5 +125,6 @@ func (c Config) Build(set component.TelemetrySettings) (operator.Operator, error
 		allowSecondFractions:         c.AllowSecondFractions,
 		nonTransparentFramingTrailer: c.NonTransparentFramingTrailer,
 		maxOctets:                    c.MaxOctets,
+		year:                         c.Year,
 	}, nil
 }
