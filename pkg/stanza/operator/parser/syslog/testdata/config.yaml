@@ -52,3 +52,7 @@ rfc3164_timestamp_options:
   protocol: rfc3164
   allow_rfc3339_timestamp: true
   allow_second_fractions: true
+rfc3164_year:
+  type: syslog_parser
+  protocol: rfc3164
+  year: 2019

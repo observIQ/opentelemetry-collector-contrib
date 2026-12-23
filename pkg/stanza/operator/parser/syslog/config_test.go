@@ -139,6 +139,15 @@ func TestUnmarshal(t *testing.T) {
 					return cfg
 				}(),
 			},
+			{
+				Name: "rfc3164_year",
+				Expect: func() *Config {
+					cfg := NewConfig()
+					cfg.Protocol = RFC3164
+					cfg.Year = 2019
+					return cfg
+				}(),
+			},
 		},
 	}.Run(t)
 }
@@ -166,6 +175,30 @@ func TestRFC3164TimestampOptions(t *testing.T) {
 			desc:        "Second fractions with none",
 			base:        BaseConfig{Protocol: None, AllowSecondFractions: true},
 			errContents: "allow_second_fractions is only compatible with protocol rfc3164",
+		},
+		{
+			desc: "Year with RFC3164",
+			base: BaseConfig{Protocol: RFC3164, Year: 2019},
+		},
+		{
+			desc:        "Year with RFC5424",
+			base:        BaseConfig{Protocol: RFC5424, Year: 2019},
+			errContents: "year is only compatible with protocol rfc3164",
+		},
+		{
+			desc:        "Year with none",
+			base:        BaseConfig{Protocol: None, Year: 2019},
+			errContents: "year is only compatible with protocol rfc3164",
+		},
+		{
+			desc:        "Negative year",
+			base:        BaseConfig{Protocol: RFC3164, Year: -1},
+			errContents: "invalid year -1, must be between 1 and 9999",
+		},
+		{
+			desc:        "Year with five digits",
+			base:        BaseConfig{Protocol: RFC3164, Year: 20190},
+			errContents: "invalid year 20190, must be between 1 and 9999",
 		},
 	}
 

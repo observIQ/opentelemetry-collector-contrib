@@ -111,6 +111,55 @@ func TestSyslogParseRFC3164Multiline(t *testing.T) {
 	}
 }
 
+func TestSyslogParseRFC3164Year(t *testing.T) {
+	newYork, err := time.LoadLocation("America/New_York")
+	require.NoError(t, err)
+
+	testCases := []struct {
+		name   string
+		stamp  string
+		expect time.Time
+	}{
+		{"standard time", "Dec 31 23:30:00", time.Date(2019, time.December, 31, 23, 30, 0, 0, newYork)},
+		{"daylight saving time", "Jul  4 10:00:00", time.Date(2019, time.July, 4, 10, 0, 0, 0, newYork)},
+		{"RFC 3339 timestamp keeps its own year", "2021-07-04T10:00:00-04:00", time.Date(2021, time.July, 4, 10, 0, 0, 0, newYork)},
+	}
+
+	for _, octetCounting := range []bool{false, true} {
+		for _, tc := range testCases {
+			t.Run(fmt.Sprintf("%s/octet_counting=%t", tc.name, octetCounting), func(t *testing.T) {
+				cfg := basicConfig()
+				cfg.Protocol = syslog.RFC3164
+				cfg.Location = "America/New_York"
+				cfg.AllowRFC3339Timestamp = true
+				cfg.EnableOctetCounting = octetCounting
+				cfg.Year = 2019
+
+				op, err := cfg.Build(componenttest.NewNopTelemetrySettings())
+				require.NoError(t, err)
+
+				fake := testutil.NewFakeOutput(t)
+				require.NoError(t, op.SetOutputs([]operator.Operator{fake}))
+
+				body := "<34>" + tc.stamp + " host app: test message"
+				if octetCounting {
+					body = fmt.Sprintf("%d %s", len(body), body)
+				}
+				newEntry := entry.New()
+				newEntry.Body = body
+				require.NoError(t, op.Process(t.Context(), newEntry))
+
+				select {
+				case e := <-fake.Received:
+					require.Equal(t, tc.expect.UTC(), e.Timestamp.UTC())
+				case <-time.After(time.Second):
+					require.FailNow(t, "Timed out waiting for entry to be processed")
+				}
+			})
+		}
+	}
+}
+
 func TestSyslogParseRFC5424_SDNameTooLong(t *testing.T) {
 	cfg := basicConfig()
 	cfg.Protocol = syslog.RFC5424
